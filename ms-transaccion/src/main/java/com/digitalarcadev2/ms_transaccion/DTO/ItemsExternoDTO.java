@@ -7,6 +7,5 @@ public class ItemsExternoDTO {
 
     private Integer id_Items;
     private ItemExternoDTO item;
-    private Integer id_transaccion;
 
 }

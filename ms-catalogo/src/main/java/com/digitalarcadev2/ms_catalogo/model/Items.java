@@ -25,5 +25,9 @@ public class Items {
     @ManyToOne
     @JoinColumn(name = "id_item_fk")
     private Item item;
+
+    @ManyToOne
+    @JoinColumn(name = "id_juego_fk")
+    private Juego juego;
     
 }

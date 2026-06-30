@@ -8,7 +8,7 @@ public class UsuarioDTO {
     private Integer id_usuario;
     private String nombre;
     private String correo;
-    private String contraseña;
+    private String contrasena;
     private String nombre_usuario;
     private String estado;
     private Integer id_rol_fk;

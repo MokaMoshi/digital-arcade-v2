@@ -1,7 +1,5 @@
 package com.digitalarcadev2.ms_catalogo.model;
 
-import org.hibernate.cache.spi.support.AbstractReadWriteAccess.Item;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

@@ -7,6 +7,5 @@ public class UsuarioExternoDTO {
 
     private Integer id_usuario;
     private String nombre_usuario;
-    private Integer id_transaccion;
 
 }

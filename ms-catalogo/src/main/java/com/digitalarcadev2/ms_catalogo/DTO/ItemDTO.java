@@ -12,6 +12,5 @@ public class ItemDTO {
     private Integer precio;
     private Integer stock;
     private String estado;
-    private Integer id_transaccion;
     
 }
