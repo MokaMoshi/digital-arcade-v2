@@ -49,6 +49,12 @@ public class Transaccion {
     @Column(nullable = false)
     private String estado;
 
+    @Column(name = "id_usuario")
+    private Integer id_usuario;
+
+    @Column(name = "id_item")
+    private Integer id_item;
+
     @ManyToOne
     @JoinColumn(name = "id_metodo_pago_fk")
     private MetodoPago metodoPago;

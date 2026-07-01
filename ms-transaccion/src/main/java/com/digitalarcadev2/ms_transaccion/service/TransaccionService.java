@@ -62,6 +62,14 @@ public class TransaccionService {
             t.setEstado(transaccionDTO.getEstado());
         }
 
+        if(transaccionDTO.getId_usuario() != null) {
+            t.setId_usuario(transaccionDTO.getId_usuario());
+        }
+
+        if(transaccionDTO.getId_item() != null) {
+            t.setId_item(transaccionDTO.getId_item());
+        }
+
         if (transaccionDTO.getId_metodo_pago_fk() != null) {
             MetodoPago metodoPago = metodoPagoService.buscarEntidadPorId(transaccionDTO.getId_metodo_pago_fk());
             
@@ -88,12 +96,17 @@ public class TransaccionService {
         dto.setHora(t.getHora());
         dto.setMonto_total(t.getMonto_total());
         dto.setEstado(t.getEstado());
+        dto.setId_usuario(t.getId_usuario());
+        dto.setId_item(t.getId_item());
 
         try {
             dto.setId_metodo_pago_fk(t.getMetodoPago().getId_metodo_pago());
         } catch(Exception e) {
             dto.setId_metodo_pago_fk(null);
         }
+
+        dto.setUsuario(null);
+        dto.setItems(null);
         
         return dto;
     }

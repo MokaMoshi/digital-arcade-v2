@@ -5,7 +5,8 @@ import lombok.Data;
 @Data
 public class ItemsExternoDTO {
 
-    private Integer id_Items;
+    private Integer id_items;
+    private JuegoExternoDTO juego;
     private ItemExternoDTO item;
 
 }

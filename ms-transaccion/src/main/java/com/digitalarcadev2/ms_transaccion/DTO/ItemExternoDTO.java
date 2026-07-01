@@ -6,7 +6,9 @@ import lombok.Data;
 public class ItemExternoDTO {
 
     private Integer id_item;
-    private Integer nombre;
+    private String nombre;
+    private String descripcion;
+    private String rareza;
     private Integer precio;
 
 }

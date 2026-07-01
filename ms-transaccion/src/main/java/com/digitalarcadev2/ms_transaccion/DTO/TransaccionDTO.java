@@ -10,6 +10,10 @@ public class TransaccionDTO {
     private String hora;
     private Integer monto_total;
     private String estado;
+    private Integer id_usuario;
+    private UsuarioExternoDTO usuario;
+    private Integer id_item;
+    private ItemsExternoDTO items;
     private Integer id_metodo_pago_fk;
     
 }

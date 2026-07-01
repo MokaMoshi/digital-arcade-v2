@@ -1,0 +1,76 @@
+package com.digitalarcadev2.ms_catalogo.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.digitalarcadev2.ms_catalogo.DTO.ImagenDTO;
+import com.digitalarcadev2.ms_catalogo.model.Imagen;
+import com.digitalarcadev2.ms_catalogo.service.ImagenService;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/v1/imagen")
+public class ImagenController {
+
+    @Autowired
+    private ImagenService imagenService;
+
+    @GetMapping
+    public ResponseEntity<List<ImagenDTO>> todas() {
+        List<ImagenDTO> lista = imagenService.obtenerTodos();
+        return new ResponseEntity<>(lista, HttpStatus.OK);        
+    }
+
+    @GetMapping("/{id_imagen}")
+    public ResponseEntity<?> porId(@PathVariable Integer id_imagen) {
+        try {
+            ImagenDTO dto = imagenService.buscarPorId(id_imagen);
+            return new ResponseEntity<>(dto, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<?> registrar(@Valid @RequestBody Imagen imagen) {
+        try {
+            ImagenDTO dto = imagenService.guardar(imagen);
+            return new ResponseEntity<>(dto, HttpStatus.CREATED);
+        } catch (Exception e) {
+            return new ResponseEntity<>("Error al registrar la imagen", HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PutMapping("/{id_imagen}")
+    public ResponseEntity<?> actualizar(@PathVariable Integer id_imagen, @Valid @RequestBody ImagenDTO imagenDTO) {
+        try {
+            ImagenDTO dto = imagenService.actualizar(id_imagen, imagenDTO);
+            return new ResponseEntity<>(dto, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @DeleteMapping("/{id_imagen}")
+    public ResponseEntity<?> eliminar(@PathVariable Integer id_imagen) {
+        try {
+            String mensaje = imagenService.eliminar(id_imagen);
+            return new ResponseEntity<>(mensaje, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
+    }
+    
+}
