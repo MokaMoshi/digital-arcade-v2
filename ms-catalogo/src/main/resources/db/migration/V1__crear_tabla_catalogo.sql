@@ -1,10 +1,10 @@
-CREATE TABLE NOT EXISTS categoria (
+CREATE TABLE IF NOT EXISTS categoria (
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL,
     descripcion VARCHAR(200) NOT NULL
 );
 
-CREATE TABLE NOT EXISTS item (
+CREATE TABLE IF NOT EXISTS item (
     id_item INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL,
     descripcion VARCHAR(200) NOT NULL,
@@ -22,15 +22,15 @@ CREATE TABLE IF NOT EXISTS juego (
     fecha_lanzamiento VARCHAR(10) NOT NULL
 );
 
-CREATE TABLE NOT EXISTS categorias (
+CREATE TABLE IF NOT EXISTS categorias (
     id_categorias INT AUTO_INCREMENT PRIMARY KEY,
     id_item_fk INT,
     id_categoria_fk INT,
-    CONSTRAINT fk_categorias_item FOREIGN KEY (id_item_fk) REFERENCES item(id_item) ON DELETE SET NULL
+    CONSTRAINT fk_categorias_item FOREIGN KEY (id_item_fk) REFERENCES item(id_item) ON DELETE SET NULL,
     CONSTRAINT fk_categorias_categoria FOREIGN KEY (id_categoria_fk) REFERENCES categoria(id_categoria) ON DELETE SET NULL
 );
 
-CREATE TABLE NOT EXISTS imagen (
+CREATE TABLE IF NOT EXISTS imagen (
     id_imagen INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL,
     url VARCHAR(100) NOT NULL,
@@ -39,11 +39,11 @@ CREATE TABLE NOT EXISTS imagen (
     CONSTRAINT fk_imagen_item FOREIGN KEY (id_item_fk) REFERENCES item(id_item) ON DELETE SET NULL
 );
 
-CREATE TABLE NOT EXISTS items (
+CREATE TABLE IF NOT EXISTS items (
     id_items INT AUTO_INCREMENT PRIMARY KEY,
     id_juego_fk INT,
     id_item_fk INT,
-    CONSTRAINT fk_items_juego FOREIGN KEY (id_juego_fk) REFERENCES juego(id_juego) ON DELETE SET NULL
+    CONSTRAINT fk_items_juego FOREIGN KEY (id_juego_fk) REFERENCES juego(id_juego) ON DELETE SET NULL,
     CONSTRAINT fk_items_item FOREIGN KEY (id_item_fk) REFERENCES item(id_item) ON DELETE SET NULL
 );
 
@@ -65,15 +65,15 @@ INSERT INTO juego (nombre, descripcion, desarrollador, fecha_lanzamiento) VALUES
 INSERT INTO juego (nombre, descripcion, desarrollador, fecha_lanzamiento) VALUES ('Team Fortress 2', 'Shooter con armas y cosméticos comerciables', 'Valve', '10/10/2007');
 INSERT INTO juego (nombre, descripcion, desarrollador, fecha_lanzamiento) VALUES ('Warframe', 'Juego de acción cooperativa con cosméticos y mods', 'Digital Extremes', '25/03/2013');
 
-INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (1, 1)
-INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (2, 2)
-INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (3, 3)
-INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (4, 4)
-INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (5, 5)
+INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (1, 1);
+INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (2, 2);
+INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (3, 3);
+INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (4, 4);
+INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (5, 5);
 
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('AK-47 Redline Principal', '/imagenes/ak47_redline.png', 'Imagen principal del skin AK-47 Redline.', 1);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Phantom Assassin Arcana', '/imagenes/phantom_assassin_arcana.png', 'Imagen promocional del aspecto Arcana de Phantom Assassin.', 2);
-INSERT INTO imagen (nombre, url, descripcion, id_item_kf) VALUES ('Metal Facemask Skin', '/imagenes/metal_facemask_skin.png', 'Vista frontal del Metal Facemask Skin.', 3);
+INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Metal Facemask Skin', '/imagenes/metal_facemask_skin.png', 'Vista frontal del Metal Facemask Skin.', 3);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Australium Rocket Launcher', '/imagenes/australium_rocket_launcher.png', 'Imagen del Australium Rocket Launcher dorado.', 4);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Blind Rage', '/imagenes/blind_rage.png', 'Imagen del mod Blind Rage de Warframe.', 5);
 

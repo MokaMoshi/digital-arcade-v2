@@ -20,6 +20,12 @@ public class TransaccionService {
     @Autowired
     private MetodoPagoService metodoPagoService;
 
+    @Autowired
+    private UsuarioExternoService usuarioExternoService;
+
+    @Autowired
+    private ItemsExternoService itemsExternoService;
+
     public List<TransaccionDTO> obtenerTodos() {
         List<TransaccionDTO> listaDTOs = new ArrayList<>();
         List<Transaccion> listaTransacciones = transaccionRepository.findAll();
@@ -105,8 +111,8 @@ public class TransaccionService {
             dto.setId_metodo_pago_fk(null);
         }
 
-        dto.setUsuario(null);
-        dto.setItems(null);
+        dto.setUsuario(usuarioExternoService.buscarPorId(t.getId_usuario()));
+        dto.setItems(itemsExternoService.buscarPorId(t.getId_item()));
         
         return dto;
     }

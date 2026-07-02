@@ -4,12 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import com.digitalarcadev2.ms_catalogo.DTO.ImagenDTO;
 import com.digitalarcadev2.ms_catalogo.model.Imagen;
 import com.digitalarcadev2.ms_catalogo.model.Item;
 import com.digitalarcadev2.ms_catalogo.repository.ImagenRepository;
 
+@Service
 public class ImagenService {
 
     @Autowired
