@@ -1,0 +1,59 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: ms-catalogo
+              uri: lb://MS-CATALOGO
+              predicates:
+                - Path=/api/v1/categoria/**, /api/v1/categorias/**, /api/v1/imagen/**, /api/v1/item/**, /api/v1/items/**, /api/v1/juego/**
+
+            - id: ms-catalogo-docs
+              uri: lb://MS-CATALOGO
+              predicates:
+                - Path=/ms-catalogo/api-docs/**
+              filters:
+                - StripPrefix=1
+
+            - id: ms-usuarios
+              uri: lb://MS-USUARIOS
+              predicates:
+                - Path=/api/v1/rol/**, /api/v1/usuario/**
+
+            - id: ms-usuarios-docs
+              uri: lb://MS-USUARIOS
+              predicates:
+                - Path=/ms-usuarios/api-docs/**
+              filters:
+                - StripPrefix=1
+
+            - id: ms-transaccion
+              uri: lb://MS-TRANSACCION
+              predicates:
+                - Path=/api/v1/metodo_pago/**, /api/v1/transaccion/**
+
+            - id: ms-transaccion-docs
+              uri: lb://MS-TRANSACCION
+              predicates:
+                - Path=/ms-transaccion/api-docs/**
+              filters:
+                - StripPrefix=1
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui/index.html
+    urls:
+      - name: Microservicio Catalogo
+        url: /ms-catalogo/api-docs
+      - name: Microservicio Usuarios
+        url: /ms-usuarios/api-docs
+      - name: Microservicio Transaccion
+        url: /ms-transaccion/api-docs
+  api-docs:
+    enabled: true
