@@ -70,7 +70,7 @@ public class TransaccionController {
                             },
                             "item": {
                                 "id_item": 1,
-                                "nombre": "AK-47 | Redline",
+                                "nombre": "AK-47 Redline",
                                 "descripcion": "Skin para el rifle AK-47 con diseño rojo y negro.",
                                 "rareza": "Clasificado",
                                 "precio": 15000
@@ -151,11 +151,10 @@ public class TransaccionController {
                             },
                             "item": {
                                 "id_item": 1,
-                                "nombre": "AK-47 | Redline",
+                                "nombre": "AK-47 Redline",
                                 "descripcion": "Skin para el rifle AK-47 con diseño rojo y negro.",
                                 "rareza": "Clasificado",
                                 "precio": 15000
-                                }
                             }
                         },
                         "id_metodo_pago_fk": 1
@@ -208,7 +207,7 @@ public class TransaccionController {
                             "juego": {
                                 "id_juego": 6,
                                 "nombre": "Apex Legends",
-                                "descripcion": "Battle royale con personajes únicos y objetos cosméticos intercambiables."
+                                "descripcion": "Battle Royale con personajes únicos y objetos cosméticos intercambiables."
                             },
                             "item": {
                                 "id_item": 6,
@@ -216,11 +215,10 @@ public class TransaccionController {
                                 "descripcion": "Aspecto legendario para el fusil de asalto R-301.",
                                 "rareza": "Legendario",
                                 "precio": 45000
-                                }
                             }
                         },
                         "id_metodo_pago_fk": 1
-                    },
+                    }
                     """
                 )
             )
@@ -273,15 +271,14 @@ public class TransaccionController {
                             },
                             "item": {
                                 "id_item": 1,
-                                "nombre": "AK-47 | Redline",
+                                "nombre": "AK-47 Redline",
                                 "descripcion": "Skin para el rifle AK-47 con diseño rojo y negro.",
                                 "rareza": "Clasificado",
                                 "precio": 15000
-                                }
                             }
                         },
                         "id_metodo_pago_fk": 2
-                    },
+                    }
                     """
                 )
             )
