@@ -18,21 +18,90 @@ import com.digitalarcadev2.ms_catalogo.DTO.ImagenDTO;
 import com.digitalarcadev2.ms_catalogo.model.Imagen;
 import com.digitalarcadev2.ms_catalogo.service.ImagenService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/imagen")
+@Tag(
+    name = "Imagen",
+    description = "Endpoints para administrar las imágenes de los ítems del catálogo."
+)
 public class ImagenController {
 
     @Autowired
     private ImagenService imagenService;
 
+    @Operation(
+        summary = "Listar imágenes",
+        description = "Obtiene todas las imágenes de items registradas en el catálogo."
+    )
+    @ApiResponse(
+        responseCode = "200",
+        description = "Consulta realizada correctamente",
+        content = @Content(
+            mediaType = "application/json",
+            examples = @ExampleObject(
+                value = """
+                [
+                    {
+                        "id_imagen": 1,
+                        "nombre": "AK-47 Redline Principal",
+                        "url": "https://example.com/imagenes/ak47_redline_principal.jpg",
+                        "descripcion": "Imagen principal de la skin AK-47 Redline.",
+                        "id_item_fk": 1
+                    },
+                    {
+                        "id_imagen": 2,
+                        "nombre": "Phantom Assassin Arcana",
+                        "url": "https://example.com/imagenes/phantom_assassin_arcana.jpg",
+                        "descripcion": "Imagen promocional del aspecto Arcana de Phantom Assassin.",
+                        "id_item_fk": 2
+                    }
+                ]
+                """
+            )
+        )
+    )
     @GetMapping
     public ResponseEntity<List<ImagenDTO>> todas() {
         List<ImagenDTO> lista = imagenService.obtenerTodos();
         return new ResponseEntity<>(lista, HttpStatus.OK);        
     }
 
+    @Operation(
+        summary = "Buscar imagen por ID",
+        description = "Obtiene una imagen específica según su identificador."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Imagen encontrada correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_imagen": 1,
+                        "nombre": "AK-47 Redline Principal",
+                        "url": "https://example.com/imagenes/ak47_redline_principal.jpg",
+                        "descripcion": "Imagen principal de la skin AK-47 Redline.",
+                        "id_item_fk": 1
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Imagen no encontrada"
+         )
+    })
     @GetMapping("/{id_imagen}")
     public ResponseEntity<?> porId(@PathVariable Integer id_imagen) {
         try {
@@ -43,6 +112,34 @@ public class ImagenController {
         }
     }
 
+    @Operation(
+        summary = "Registrar imagen",
+        description = "Crea una nueva imagen dentro del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "201",
+            description = "Imagen registrada correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_imagen": 6,
+                        "nombre": "R-301 Golden Rampage",
+                        "url": "https://example.com/imagenes/R301_Golden_Rampage.jpg",
+                        "descripcion": "Imagen del aspecto legendario R-301 Golden Rampage.",
+                        "id_item_fk": 6
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Solicitud inválida o datos incorrectos"
+        )
+    })
     @PostMapping
     public ResponseEntity<?> registrar(@Valid @RequestBody Imagen imagen) {
         try {
@@ -53,6 +150,34 @@ public class ImagenController {
         }
     }
 
+    @Operation(
+        summary = "Actualizar imagen",
+        description = "Actualiza los datos de una imagen existente."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Imagen actualizada correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_imagen": 1,
+                        "nombre": "AK-47 Redline Principal Actualizada",
+                        "url": "https://example.com/imagenes/ak47_redline_principal_actualizada.jpg",
+                        "descripcion": "Imagen principal de la skin AK-47 Redline actualizada.",
+                        "id_item_fk": 1
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Imagen no encontrada"
+        )
+    })
     @PutMapping("/{id_imagen}")
     public ResponseEntity<?> actualizar(@PathVariable Integer id_imagen, @Valid @RequestBody ImagenDTO imagenDTO) {
         try {
@@ -62,7 +187,21 @@ public class ImagenController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
     }
-
+    
+    @Operation(
+        summary = "Eliminar imagen",
+        description = "Elimina una imagen según su identificador del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Imagen eliminada correctamente"
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Imagen no encontrada"
+        )
+    })
     @DeleteMapping("/{id_imagen}")
     public ResponseEntity<?> eliminar(@PathVariable Integer id_imagen) {
         try {

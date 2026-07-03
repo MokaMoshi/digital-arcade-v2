@@ -53,7 +53,7 @@ INSERT INTO categoria (nombre, descripcion) VALUES ('Cosmético', 'Elemento visu
 INSERT INTO categoria (nombre, descripcion) VALUES ('Mod', 'Mejora o modificación que altera las estadísticas o habilidades de un objeto.');
 INSERT INTO categoria (nombre, descripcion) VALUES ('Coleccionable', 'Objeto especial obtenido mediante eventos, cajas o recompensas del juego.');
 
-INSERT INTO item (nombre, descripcion, rareza, precio, stock, estado) VALUES ('AK-47 | Redline', 'Skin para el rifle AK-47 con diseño rojo y negro.', 'Clasificado', 15000, 3, 'Disponible');
+INSERT INTO item (nombre, descripcion, rareza, precio, stock, estado) VALUES ('AK-47 Redline', 'Skin para el rifle AK-47 con diseño rojo y negro.', 'Clasificado', 15000, 3, 'Disponible');
 INSERT INTO item (nombre, descripcion, rareza, precio, stock, estado) VALUES ('Phantom Assassin Arcana', 'Aspecto exclusivo para Phantom Assassin con efectos especiales.', 'Arcana', 85000, 1, 'Disponible');
 INSERT INTO item (nombre, descripcion, rareza, precio, stock, estado) VALUES ('Metal Facemask Skin', 'Skin cosmética para la máscara metálica.', 'Raro', 9500, 5, 'Disponible');
 INSERT INTO item (nombre, descripcion, rareza, precio, stock, estado) VALUES ('Australium Rocket Launcher', 'Lanzacohetes Australium de aspecto dorado.', 'Extraño', 120000, 2, 'Disponible');
@@ -71,7 +71,7 @@ INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (3, 3);
 INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (4, 4);
 INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (5, 5);
 
-INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('AK-47 Redline Principal', '/imagenes/ak47_redline.png', 'Imagen principal del skin AK-47 Redline.', 1);
+INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('AK-47 Redline Principal', '/imagenes/ak47_redline.png', 'Imagen principal de la skin AK-47 Redline.', 1);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Phantom Assassin Arcana', '/imagenes/phantom_assassin_arcana.png', 'Imagen promocional del aspecto Arcana de Phantom Assassin.', 2);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Metal Facemask Skin', '/imagenes/metal_facemask_skin.png', 'Vista frontal del Metal Facemask Skin.', 3);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Australium Rocket Launcher', '/imagenes/australium_rocket_launcher.png', 'Imagen del Australium Rocket Launcher dorado.', 4);

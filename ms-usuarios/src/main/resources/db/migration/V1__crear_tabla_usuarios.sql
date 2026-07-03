@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS usuario (
     correo VARCHAR(100) NOT NULL, 
     contrasena VARCHAR(8) NOT NULL, 
     nombre_usuario VARCHAR(20) NOT NULL, 
-    estado VARCHAR(20) NOT NULL, id_rol_fk INT, 
+    estado VARCHAR(20) NOT NULL, 
+    id_rol_fk INT, 
     CONSTRAINT fk_usuario_rol FOREIGN KEY (id_rol_fk) REFERENCES rol(id_rol) ON DELETE SET NULL 
 );
 

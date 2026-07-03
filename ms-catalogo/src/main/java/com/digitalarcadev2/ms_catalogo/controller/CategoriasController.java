@@ -18,21 +18,84 @@ import com.digitalarcadev2.ms_catalogo.DTO.CategoriasDTO;
 import com.digitalarcadev2.ms_catalogo.model.Categorias;
 import com.digitalarcadev2.ms_catalogo.service.CategoriasService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/categorias")
+@Tag(
+    name = "Relación Categoría - Item",
+    description = "Endpoints para administrar las relaciones entre categorías e ítems del catálogo."
+)
 public class CategoriasController {
 
     @Autowired
     private CategoriasService categoriasService;
 
+    @Operation(
+        summary = "Listar relaciones categoría - item",
+        description = "Obtiene todas las relaciones categoría - item registradas en el catálogo."
+    )
+    @ApiResponse(
+        responseCode = "200",
+        description = "Consulta realizada correctamente",
+        content = @Content(
+            mediaType = "application/json",
+            examples = @ExampleObject(
+                value = """
+                [
+                    {
+                        "id_categorias": 1,
+                        "id_item_fk": 1,
+                        "id_categoria_fk": 1
+                    },
+                    {
+                        "id_categorias": 2,
+                        "id_item_fk": 2,
+                        "id_categoria_fk": 2
+                    }
+                ]
+                """
+            )
+        )
+    )
     @GetMapping
     public ResponseEntity<List<CategoriasDTO>> todas() {
         List<CategoriasDTO> lista = categoriasService.obtenerTodos();
         return new ResponseEntity<>(lista, HttpStatus.OK);        
     }
 
+    @Operation(
+        summary = "Buscar relación categoría - item por ID",
+        description = "Obtiene una relación categoría - item específica según su identificador."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Relación categoría - item encontrada correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_categorias": 1,
+                        "id_item_fk": 1,
+                        "id_categoria_fk": 1
+                    }
+                    """
+                    )
+                )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Relación categoría - item no encontrada"
+         )
+    })
     @GetMapping("/{id_categorias}")
     public ResponseEntity<?> porId(@PathVariable Integer id_categorias) {
         try {
@@ -43,16 +106,68 @@ public class CategoriasController {
         }
     }
 
+    @Operation(
+        summary = "Registrar relación categoría - item",
+        description = "Crea una nueva relación entre una categoría y un ítem del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "201",
+            description = "Relación categoría - item registrada correctamente",
+                        content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_categorias": 6,
+                        "id_item_fk": 6,
+                        "id_categoria_fk": 1
+                    }
+                    """
+                    )
+                )
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Solicitud inválida o datos incorrectos"
+        )
+    })
     @PostMapping
     public ResponseEntity<?> registrar(@Valid @RequestBody Categorias categorias) {
         try {
             CategoriasDTO dto = categoriasService.guardar(categorias);
             return new ResponseEntity<>(dto, HttpStatus.CREATED);
         } catch (Exception e) {
-            return new ResponseEntity<>("Error al registrar la relación categoría-item", HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>("Error al registrar la relación categoría - item", HttpStatus.BAD_REQUEST);
         }
     }
 
+    @Operation(
+        summary = "Actualizar relación categoría - item",
+        description = "Actualiza los datos de una relación categoría - item existente."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Relación categoría - item actualizada correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_categorias": 1,
+                        "id_item_fk": 2,
+                        "id_categoria_fk": 1
+                    }
+                    """
+                    )
+                )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Relación categoría - item no encontrada"
+        )
+    })
     @PutMapping("/{id_categorias}")
     public ResponseEntity<?> actualizar(@PathVariable Integer id_categorias, @Valid @RequestBody CategoriasDTO categoriasDTO) {
         try {
@@ -63,6 +178,20 @@ public class CategoriasController {
         }
     }
 
+    @Operation(
+        summary = "Eliminar relación categoría - item",
+        description = "Elimina una relación categoría - item según su identificador del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Relación categoría - item eliminada correctamente"
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Relación categoría - item no encontrada"
+        )
+    })
     @DeleteMapping("/{id_categorias}")
     public ResponseEntity<?> eliminar(@PathVariable Integer id_categorias) {
         try {
