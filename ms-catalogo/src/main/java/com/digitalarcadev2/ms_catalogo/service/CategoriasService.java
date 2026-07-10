@@ -7,11 +7,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.digitalarcadev2.ms_catalogo.DTO.CategoriasDTO;
+import com.digitalarcadev2.ms_catalogo.exception.RecursoNoEncontradoException;
 import com.digitalarcadev2.ms_catalogo.model.Categoria;
 import com.digitalarcadev2.ms_catalogo.model.Categorias;
 import com.digitalarcadev2.ms_catalogo.model.Item;
 import com.digitalarcadev2.ms_catalogo.repository.CategoriasRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class CategoriasService {
 
@@ -36,19 +40,23 @@ public class CategoriasService {
     }
 
     public CategoriasDTO buscarPorId(Integer id_categorias) {
-        Categorias c = categoriasRepository.findById(id_categorias).orElseThrow(() -> new RuntimeException("Relación Categoría-Item no encontrada"));
-        
+        Categorias c = categoriasRepository.findById(id_categorias).orElseThrow(() -> new RecursoNoEncontradoException("Relación Categoría-Item no encontrada"));
+
         return convertirDTO(c);
     }
 
     public CategoriasDTO guardar(Categorias nuevaCategorias) {
+        log.info("Creando Relación Categoría-Item con datos: {}", nuevaCategorias);
         Categorias categoriasGuardada = categoriasRepository.save(nuevaCategorias);
-        
-        return convertirDTO(categoriasGuardada);
+
+        CategoriasDTO dto = convertirDTO(categoriasGuardada);
+        log.info("Relación Categoría-Item creada con id {}", dto.getId_categorias());
+        return dto;
     }
 
     public CategoriasDTO actualizar(Integer id_categorias, CategoriasDTO categoriasDTO){
-        Categorias c = categoriasRepository.findById(id_categorias).orElseThrow(() -> new RuntimeException("Relación Categoría-Item no encontrada"));
+        log.info("Actualizando Relación Categoría-Item con id {}", id_categorias);
+        Categorias c = categoriasRepository.findById(id_categorias).orElseThrow(() -> new RecursoNoEncontradoException("Relación Categoría-Item no encontrada"));
 
         if (categoriasDTO.getId_categoria_fk() != null) {
             
@@ -69,7 +77,8 @@ public class CategoriasService {
     }
 
     public String eliminar(Integer id_categorias) {
-        Categorias c = categoriasRepository.findById(id_categorias).orElseThrow(() -> new RuntimeException("Relación Categoría-Item no encontrada"));
+        log.info("Eliminando Relación Categoría-Item con id {}", id_categorias);
+        Categorias c = categoriasRepository.findById(id_categorias).orElseThrow(() -> new RecursoNoEncontradoException("Relación Categoría-Item no encontrada"));
         categoriasRepository.delete(c);
 
         return "Relación Categoría-Item eliminada exitosamente";

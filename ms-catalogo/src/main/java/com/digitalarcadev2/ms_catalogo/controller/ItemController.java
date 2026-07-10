@@ -1,8 +1,12 @@
 package com.digitalarcadev2.ms_catalogo.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,44 +19,197 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.digitalarcadev2.ms_catalogo.DTO.ItemDTO;
+import com.digitalarcadev2.ms_catalogo.assembler.ItemModelAssembler;
 import com.digitalarcadev2.ms_catalogo.model.Item;
 import com.digitalarcadev2.ms_catalogo.service.ItemService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
 @RestController
-@RequestMapping("/api/v1/item")
+@RequestMapping("/api/v1/items")
+@Tag(
+    name = "Ítem",
+    description = "Endpoints para administrar los ítems del catálogo."
+)
 public class ItemController {
 
     @Autowired
     private ItemService itemService;
 
-    @GetMapping
-    public ResponseEntity<List<ItemDTO>> todas() {
-        List<ItemDTO> lista = itemService.obtenerTodos();
-        return new ResponseEntity<>(lista, HttpStatus.OK);        
+    @Autowired
+    private ItemModelAssembler assembler;
+
+    @Operation(
+        summary = "Listar ítems",
+        description = "Obtiene todos los ítems registrados en el catálogo."
+    )
+    @ApiResponse(
+        responseCode = "200",
+        description = "Consulta realizada correctamente",
+        content = @Content(
+            mediaType = "application/json",
+            examples = @ExampleObject(
+                value = """
+                [
+                    {
+                        "id_item": 1,
+                        "nombre": "AK-47 Redline",
+                        "descripcion": "Skin de rareza clasificada para el AK-47.",
+                        "rareza": "Clasificada",
+                        "precio": 45000,
+                        "stock": 10,
+                        "estado": "DISPONIBLE"
+                    },
+                    {
+                        "id_item": 2,
+                        "nombre": "Phantom Assassin Arcana",
+                        "descripcion": "Aspecto Arcana para el héroe Phantom Assassin.",
+                        "rareza": "Arcana",
+                        "precio": 80000,
+                        "stock": 5,
+                        "estado": "DISPONIBLE"
+                    }
+                ]
+                """
+            )
+        )
+    )
+    @GetMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<CollectionModel<EntityModel<ItemDTO>>> todas() {
+        List<EntityModel<ItemDTO>> items = itemService.obtenerTodos().stream()
+                .map(assembler::toModel)
+                .collect(Collectors.toList());
+
+        if (items.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(CollectionModel.of(
+                items,
+                linkTo(methodOn(ItemController.class).todas()).withSelfRel()));
     }
 
-    @GetMapping("/{id_item}")
+    @Operation(
+        summary = "Buscar ítem por ID",
+        description = "Obtiene un ítem específico según su identificador."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Ítem encontrado correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_item": 1,
+                        "nombre": "AK-47 Redline",
+                        "descripcion": "Skin de rareza clasificada para el AK-47.",
+                        "rareza": "Clasificada",
+                        "precio": 45000,
+                        "stock": 10,
+                        "estado": "DISPONIBLE"
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Ítem no encontrado"
+         )
+    })
+    @GetMapping(value = "/{id_item}", produces = MediaTypes.HAL_JSON_VALUE)
     public ResponseEntity<?> porId(@PathVariable Integer id_item) {
         try {
             ItemDTO dto = itemService.buscarPorId(id_item);
-            return new ResponseEntity<>(dto, HttpStatus.OK);
+            return ResponseEntity.ok(assembler.toModel(dto));
         } catch (RuntimeException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+            return ResponseEntity.notFound().build();
         }
     }
 
-    @PostMapping
+    @Operation(
+        summary = "Registrar ítem",
+        description = "Crea un nuevo ítem dentro del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "201",
+            description = "Ítem registrado correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_item": 6,
+                        "nombre": "Llavero de la Muerte",
+                        "descripcion": "Llavero coleccionable de edición limitada.",
+                        "rareza": "Poco Común",
+                        "precio": 5000,
+                        "stock": 20,
+                        "estado": "DISPONIBLE"
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Solicitud inválida o datos incorrectos"
+        )
+    })
+    @PostMapping(produces = MediaTypes.HAL_JSON_VALUE)
     public ResponseEntity<?> registrar(@Valid @RequestBody Item item) {
         try {
             ItemDTO dto = itemService.guardar(item);
-            return new ResponseEntity<>(dto, HttpStatus.CREATED);
+            return ResponseEntity
+                    .created(linkTo(methodOn(ItemController.class).porId(dto.getId_item())).toUri())
+                    .body(assembler.toModel(dto));
         } catch (Exception e) {
-            return new ResponseEntity<>("Error al registrar el item", HttpStatus.BAD_REQUEST);
+            return ResponseEntity.badRequest().build();
         }
     }
 
+    @Operation(
+        summary = "Actualizar ítem",
+        description = "Actualiza los datos de un ítem existente."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Ítem actualizado correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_item": 1,
+                        "nombre": "AK-47 Redline",
+                        "descripcion": "Skin de rareza clasificada para el AK-47.",
+                        "rareza": "Clasificada",
+                        "precio": 50000,
+                        "stock": 8,
+                        "estado": "DISPONIBLE"
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Ítem no encontrado"
+        )
+    })
     @PutMapping("/{id_item}")
     public ResponseEntity<?> actualizar(@PathVariable Integer id_item, @Valid @RequestBody ItemDTO itemDTO) {
         try {
@@ -63,6 +220,20 @@ public class ItemController {
         }
     }
 
+    @Operation(
+        summary = "Eliminar ítem",
+        description = "Elimina un ítem según su identificador del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Ítem eliminado correctamente"
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Ítem no encontrado"
+        )
+    })
     @DeleteMapping("/{id_item}")
     public ResponseEntity<?> eliminar(@PathVariable Integer id_item) {
         try {

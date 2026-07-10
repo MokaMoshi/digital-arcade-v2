@@ -7,6 +7,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.digitalarcadev2.ms_transaccion.DTO.ItemExternoDTO;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class ItemExternoService {
 
@@ -20,12 +23,13 @@ public class ItemExternoService {
         try {
             return webClientBuilder.build()
                     .get()
-                    .uri(catalogoUrl + "/api/v1/item/" + id_item)
+                    .uri(catalogoUrl + "/api/v1/items/" + id_item)
                     .retrieve()
                     .bodyToMono(ItemExternoDTO.class)
                     .block();
 
         } catch (Exception e) {
+            log.error("Error al consultar item externo con id {}: {}", id_item, e.getMessage());
             return null;
         }
     }

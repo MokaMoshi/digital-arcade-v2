@@ -7,15 +7,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.digitalarcadev2.ms_catalogo.DTO.CategoriaDTO;
+import com.digitalarcadev2.ms_catalogo.exception.RecursoNoEncontradoException;
 import com.digitalarcadev2.ms_catalogo.model.Categoria;
 import com.digitalarcadev2.ms_catalogo.repository.CategoriaRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class CategoriaService {
 
     @Autowired
     private CategoriaRepository categoriaRepository;
-    
+
     public List<CategoriaDTO> obtenerTodos() {
         List<CategoriaDTO> listaDTOs = new ArrayList<>();
         List<Categoria> listaCategorias = categoriaRepository.findAll();
@@ -23,28 +27,32 @@ public class CategoriaService {
         for (Categoria c : listaCategorias){
             listaDTOs.add(convertirDTO(c));
         }
-        
+
         return listaDTOs;
     }
 
     public CategoriaDTO buscarPorId(Integer id_categoria) {
-        Categoria c = categoriaRepository.findById(id_categoria).orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
-        
+        Categoria c = categoriaRepository.findById(id_categoria).orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
+
         return convertirDTO(c);
     }
 
     public Categoria buscarEntidadPorId(Integer id_categoria) {
-        return categoriaRepository.findById(id_categoria).orElseThrow(() -> new RuntimeException("Categoria no encontrada"));
+        return categoriaRepository.findById(id_categoria).orElseThrow(() -> new RecursoNoEncontradoException("Categoria no encontrada"));
     }
 
     public CategoriaDTO guardar(Categoria nuevaCategoria) {
+        log.info("Creando Categoría con datos: {}", nuevaCategoria);
         Categoria categoriaGuardada = categoriaRepository.save(nuevaCategoria);
-        
-        return convertirDTO(categoriaGuardada);
+
+        CategoriaDTO dto = convertirDTO(categoriaGuardada);
+        log.info("Categoría creada con id {}", dto.getId_categoria());
+        return dto;
     }
 
     public CategoriaDTO actualizar(Integer id_categoria, CategoriaDTO categoriaDTO){
-        Categoria c = categoriaRepository.findById(id_categoria).orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
+        log.info("Actualizando Categoría con id {}", id_categoria);
+        Categoria c = categoriaRepository.findById(id_categoria).orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
 
         if (categoriaDTO.getNombre() != null) {
             c.setNombre(categoriaDTO.getNombre());
@@ -60,7 +68,8 @@ public class CategoriaService {
     }
 
     public String eliminar(Integer id_categoria) {
-        Categoria c = categoriaRepository.findById(id_categoria).orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
+        log.info("Eliminando Categoría con id {}", id_categoria);
+        Categoria c = categoriaRepository.findById(id_categoria).orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
         categoriaRepository.delete(c);
 
         return "Categoría eliminada exitosamente";

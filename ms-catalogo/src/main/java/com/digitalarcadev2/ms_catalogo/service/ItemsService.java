@@ -7,11 +7,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.digitalarcadev2.ms_catalogo.DTO.ItemsDTO;
+import com.digitalarcadev2.ms_catalogo.exception.RecursoNoEncontradoException;
 import com.digitalarcadev2.ms_catalogo.model.Items;
 import com.digitalarcadev2.ms_catalogo.model.Juego;
 import com.digitalarcadev2.ms_catalogo.model.Item;
 import com.digitalarcadev2.ms_catalogo.repository.ItemsRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class ItemsService {
 
@@ -36,19 +40,23 @@ public class ItemsService {
     }
 
     public ItemsDTO buscarPorId(Integer id_items) {
-        Items i = itemsRepository.findById(id_items).orElseThrow(() -> new RuntimeException("Relación Item-Juego no encontrado"));
-        
+        Items i = itemsRepository.findById(id_items).orElseThrow(() -> new RecursoNoEncontradoException("Relación Item-Juego no encontrado"));
+
         return convertirDTO(i);
     }
 
     public ItemsDTO guardar(Items nuevoItems) {
+        log.info("Creando Relación Juego-Ítem con datos: {}", nuevoItems);
         Items itemsGuardado = itemsRepository.save(nuevoItems);
-        
-        return convertirDTO(itemsGuardado);
+
+        ItemsDTO dto = convertirDTO(itemsGuardado);
+        log.info("Relación Juego-Ítem creada con id {}", dto.getId_items());
+        return dto;
     }
 
     public ItemsDTO actualizar(Integer id_items, ItemsDTO itemsDTO){
-        Items i = itemsRepository.findById(id_items).orElseThrow(() -> new RuntimeException("Relación Item-Juego no encontrado"));
+        log.info("Actualizando Relación Juego-Ítem con id {}", id_items);
+        Items i = itemsRepository.findById(id_items).orElseThrow(() -> new RecursoNoEncontradoException("Relación Item-Juego no encontrado"));
 
         if (itemsDTO.getId_juego_fk() != null) {
             Juego juego = juegoService.buscarEntidadPorId(itemsDTO.getId_juego_fk());
@@ -69,7 +77,8 @@ public class ItemsService {
     }
 
     public String eliminar(Integer id_items) {
-        Items i = itemsRepository.findById(id_items).orElseThrow(() -> new RuntimeException("Relación Item-Juego no encontrado"));
+        log.info("Eliminando Relación Juego-Ítem con id {}", id_items);
+        Items i = itemsRepository.findById(id_items).orElseThrow(() -> new RecursoNoEncontradoException("Relación Item-Juego no encontrado"));
         itemsRepository.delete(i);
 
         return "Relación Item-Juego eliminado exitosamente";

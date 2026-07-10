@@ -7,9 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.digitalarcadev2.ms_catalogo.DTO.JuegoDTO;
+import com.digitalarcadev2.ms_catalogo.exception.RecursoNoEncontradoException;
 import com.digitalarcadev2.ms_catalogo.model.Juego;
 import com.digitalarcadev2.ms_catalogo.repository.JuegoRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class JuegoService {
 
@@ -28,23 +32,27 @@ public class JuegoService {
     }
 
     public Juego buscarEntidadPorId(Integer id_juego){
-        return juegoRepository.findById(id_juego).orElseThrow(() -> new RuntimeException("Juego no encontrado"));
+        return juegoRepository.findById(id_juego).orElseThrow(() -> new RecursoNoEncontradoException("Juego no encontrado"));
     }
 
     public JuegoDTO buscarPorId(Integer id_juego) {
-        Juego j = juegoRepository.findById(id_juego).orElseThrow(() -> new RuntimeException("Juego no encontrado"));
-        
+        Juego j = juegoRepository.findById(id_juego).orElseThrow(() -> new RecursoNoEncontradoException("Juego no encontrado"));
+
         return convertirDTO(j);
     }
 
     public JuegoDTO guardar(Juego nuevoJuego) {
+        log.info("Creando Juego con datos: {}", nuevoJuego);
         Juego juegoGuardado = juegoRepository.save(nuevoJuego);
-        
-        return convertirDTO(juegoGuardado);
+
+        JuegoDTO dto = convertirDTO(juegoGuardado);
+        log.info("Juego creado con id {}", dto.getId_juego());
+        return dto;
     }
 
     public JuegoDTO actualizar(Integer id_juego, JuegoDTO juegoDTO){
-        Juego j = juegoRepository.findById(id_juego).orElseThrow(() -> new RuntimeException("Juego no encontrado"));
+        log.info("Actualizando Juego con id {}", id_juego);
+        Juego j = juegoRepository.findById(id_juego).orElseThrow(() -> new RecursoNoEncontradoException("Juego no encontrado"));
 
         if (juegoDTO.getNombre() != null) {
             j.setNombre(juegoDTO.getNombre());
@@ -68,7 +76,8 @@ public class JuegoService {
     }
 
     public String eliminar(Integer id_juego) {
-        Juego j = juegoRepository.findById(id_juego).orElseThrow(() -> new RuntimeException("Juego no encontrado"));
+        log.info("Eliminando Juego con id {}", id_juego);
+        Juego j = juegoRepository.findById(id_juego).orElseThrow(() -> new RecursoNoEncontradoException("Juego no encontrado"));
         juegoRepository.delete(j);
 
         return "Juego eliminado exitosamente";

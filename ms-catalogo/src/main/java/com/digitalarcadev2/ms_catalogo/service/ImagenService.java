@@ -7,10 +7,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.digitalarcadev2.ms_catalogo.DTO.ImagenDTO;
+import com.digitalarcadev2.ms_catalogo.exception.RecursoNoEncontradoException;
 import com.digitalarcadev2.ms_catalogo.model.Imagen;
 import com.digitalarcadev2.ms_catalogo.model.Item;
 import com.digitalarcadev2.ms_catalogo.repository.ImagenRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class ImagenService {
 
@@ -32,19 +36,23 @@ public class ImagenService {
     }
 
     public ImagenDTO buscarPorId(Integer id_imagen) {
-        Imagen i = imagenRepository.findById(id_imagen).orElseThrow(() -> new RuntimeException("Imagen no encontrada"));
-        
+        Imagen i = imagenRepository.findById(id_imagen).orElseThrow(() -> new RecursoNoEncontradoException("Imagen no encontrada"));
+
         return convertirDTO(i);
     }
 
     public ImagenDTO guardar(Imagen nuevaImagen) {
+        log.info("Creando Imagen con datos: {}", nuevaImagen);
         Imagen imagenGuardada = imagenRepository.save(nuevaImagen);
-        
-        return convertirDTO(imagenGuardada);
+
+        ImagenDTO dto = convertirDTO(imagenGuardada);
+        log.info("Imagen creada con id {}", dto.getId_imagen());
+        return dto;
     }
 
     public ImagenDTO actualizar(Integer id_imagen, ImagenDTO imagenDTO){
-        Imagen i = imagenRepository.findById(id_imagen).orElseThrow(() -> new RuntimeException("Imagen no encontrada"));
+        log.info("Actualizando Imagen con id {}", id_imagen);
+        Imagen i = imagenRepository.findById(id_imagen).orElseThrow(() -> new RecursoNoEncontradoException("Imagen no encontrada"));
 
         if (imagenDTO.getNombre() != null) {
             i.setNombre(imagenDTO.getNombre());
@@ -69,7 +77,8 @@ public class ImagenService {
     }
 
     public String eliminar(Integer id_imagen) {
-        Imagen i = imagenRepository.findById(id_imagen).orElseThrow(() -> new RuntimeException("Imagen no encontrada"));
+        log.info("Eliminando Imagen con id {}", id_imagen);
+        Imagen i = imagenRepository.findById(id_imagen).orElseThrow(() -> new RecursoNoEncontradoException("Imagen no encontrada"));
         imagenRepository.delete(i);
 
         return "Imagen eliminada exitosamente";

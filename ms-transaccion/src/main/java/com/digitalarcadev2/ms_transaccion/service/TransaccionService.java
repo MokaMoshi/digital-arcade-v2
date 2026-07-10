@@ -7,10 +7,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.digitalarcadev2.ms_transaccion.DTO.TransaccionDTO;
+import com.digitalarcadev2.ms_transaccion.exception.RecursoNoEncontradoException;
 import com.digitalarcadev2.ms_transaccion.model.MetodoPago;
 import com.digitalarcadev2.ms_transaccion.model.Transaccion;
 import com.digitalarcadev2.ms_transaccion.repository.TransaccionRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class TransaccionService {
     
@@ -38,19 +42,23 @@ public class TransaccionService {
     }
 
     public TransaccionDTO buscarPorId(Integer id_transaccion) {
-        Transaccion t = transaccionRepository.findById(id_transaccion).orElseThrow(() -> new RuntimeException("Transacción no encontrada"));
-        
+        Transaccion t = transaccionRepository.findById(id_transaccion).orElseThrow(() -> new RecursoNoEncontradoException("Transacción no encontrada"));
+
         return convertirDTO(t);
     }
 
     public TransaccionDTO guardar(Transaccion nuevaTransaccion) {
+        log.info("Creando Transacción con datos: {}", nuevaTransaccion);
         Transaccion transaccionGuardada = transaccionRepository.save(nuevaTransaccion);
-        
-        return convertirDTO(transaccionGuardada);
+        TransaccionDTO dto = convertirDTO(transaccionGuardada);
+        log.info("Transacción creada con id {}", dto.getId_transaccion());
+
+        return dto;
     }
 
     public TransaccionDTO actualizar(Integer id_transaccion, TransaccionDTO transaccionDTO){
-        Transaccion t = transaccionRepository.findById(id_transaccion).orElseThrow(() -> new RuntimeException("Transacción no encontrada"));
+        log.info("Actualizando Transacción con id {}", id_transaccion);
+        Transaccion t = transaccionRepository.findById(id_transaccion).orElseThrow(() -> new RecursoNoEncontradoException("Transacción no encontrada"));
 
         if (transaccionDTO.getFecha() != null) {
             t.setFecha(transaccionDTO.getFecha());
@@ -89,7 +97,8 @@ public class TransaccionService {
     }
 
     public String eliminar(Integer id_transaccion) {
-        Transaccion t = transaccionRepository.findById(id_transaccion).orElseThrow(() -> new RuntimeException("Transacción no encontrada"));
+        log.info("Eliminando Transacción con id {}", id_transaccion);
+        Transaccion t = transaccionRepository.findById(id_transaccion).orElseThrow(() -> new RecursoNoEncontradoException("Transacción no encontrada"));
         transaccionRepository.delete(t);
 
         return "Transacción eliminada exitosamente";

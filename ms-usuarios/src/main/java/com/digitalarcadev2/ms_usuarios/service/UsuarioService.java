@@ -7,13 +7,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.digitalarcadev2.ms_usuarios.DTO.UsuarioDTO;
+import com.digitalarcadev2.ms_usuarios.exception.RecursoNoEncontradoException;
 import com.digitalarcadev2.ms_usuarios.model.Rol;
 import com.digitalarcadev2.ms_usuarios.model.Usuario;
 import com.digitalarcadev2.ms_usuarios.repository.UsuarioRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class UsuarioService {
-    
+
     @Autowired
     private UsuarioRepository usuarioRepository;
 
@@ -27,24 +31,29 @@ public class UsuarioService {
         for (Usuario u : listaUsuarios){
             listaDTOs.add(convertirDTO(u));
         }
-        
+
         return listaDTOs;
     }
 
     public UsuarioDTO buscarPorId(Integer id_usuario) {
-        Usuario u = usuarioRepository.findById(id_usuario).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        
+        Usuario u = usuarioRepository.findById(id_usuario).orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+
         return convertirDTO(u);
     }
 
     public UsuarioDTO guardar(Usuario nuevoUsuario) {
+        log.info("Creando Usuario con datos: nombre={}, correo={}, nombre_usuario={}, estado={}",
+                nuevoUsuario.getNombre(), nuevoUsuario.getCorreo(), nuevoUsuario.getNombre_usuario(), nuevoUsuario.getEstado());
         Usuario usuarioGuardado = usuarioRepository.save(nuevoUsuario);
-        
-        return convertirDTO(usuarioGuardado);
+        UsuarioDTO dto = convertirDTO(usuarioGuardado);
+        log.info("Usuario creado con id {}", dto.getId_usuario());
+
+        return dto;
     }
 
     public UsuarioDTO actualizar(Integer id_usuario, UsuarioDTO usuarioDTO){
-        Usuario u = usuarioRepository.findById(id_usuario).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        log.info("Actualizando Usuario con id {}", id_usuario);
+        Usuario u = usuarioRepository.findById(id_usuario).orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         if (usuarioDTO.getNombre() != null) {
             u.setNombre(usuarioDTO.getNombre());
@@ -68,18 +77,19 @@ public class UsuarioService {
 
         if (usuarioDTO.getId_rol_fk() != null) {
             Rol rol = rolService.buscarEntidadPorId(usuarioDTO.getId_rol_fk());
-            
+
             u.setRol(rol);
         }
-        
+
         Usuario usuarioActualizado = usuarioRepository.save(u);
-        
+
         return convertirDTO(usuarioActualizado);
-        
+
     }
 
     public String eliminar(Integer id_usuario) {
-        Usuario u = usuarioRepository.findById(id_usuario).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        log.info("Eliminando Usuario con id {}", id_usuario);
+        Usuario u = usuarioRepository.findById(id_usuario).orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
         usuarioRepository.delete(u);
 
         return "Usuario eliminado exitosamente";
@@ -99,7 +109,7 @@ public class UsuarioService {
         } catch(Exception e) {
             dto.setId_rol_fk(null);
         }
-        
+
         return dto;
     }
 }

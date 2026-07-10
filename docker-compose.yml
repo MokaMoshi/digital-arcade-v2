@@ -1,0 +1,101 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: digitalarcade-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  eureka:
+    build: ./eureka
+    container_name: digitalarcade-eureka
+    ports:
+      - "8761:8761"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+  ms-catalogo:
+    build: ./ms-catalogo
+    container_name: digitalarcade-ms-catalogo
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: mysql
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      EUREKA_HOST: eureka
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+
+  ms-usuarios:
+    build: ./ms-usuarios
+    container_name: digitalarcade-ms-usuarios
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: mysql
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      EUREKA_HOST: eureka
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+
+  ms-transaccion:
+    build: ./ms-transaccion
+    container_name: digitalarcade-ms-transaccion
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: mysql
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      EUREKA_HOST: eureka
+      MS_CATALOGO_HOST: ms-catalogo
+      MS_USUARIOS_HOST: ms-usuarios
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+      ms-catalogo:
+        condition: service_started
+      ms-usuarios:
+        condition: service_started
+
+  gateway:
+    build: ./gateway
+    container_name: digitalarcade-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_HOST: eureka
+    depends_on:
+      eureka:
+        condition: service_started
+      ms-catalogo:
+        condition: service_started
+      ms-usuarios:
+        condition: service_started
+      ms-transaccion:
+        condition: service_started
+
+volumes:
+  mysql_data:

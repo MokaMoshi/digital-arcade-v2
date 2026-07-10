@@ -71,7 +71,7 @@ INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (3, 3);
 INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (4, 4);
 INSERT INTO categorias (id_categoria_fk, id_item_fk) VALUES (5, 5);
 
-INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('AK-47 Redline Principal', '/imagenes/ak47_redline.png', 'Imagen principal del skin AK-47 Redline.', 1);
+INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('AK-47 Redline Principal', '/imagenes/ak47_redline.png', 'Imagen principal de la skin AK-47 Redline.', 1);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Phantom Assassin Arcana', '/imagenes/phantom_assassin_arcana.png', 'Imagen promocional del aspecto Arcana de Phantom Assassin.', 2);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Metal Facemask Skin', '/imagenes/metal_facemask_skin.png', 'Vista frontal del Metal Facemask Skin.', 3);
 INSERT INTO imagen (nombre, url, descripcion, id_item_fk) VALUES ('Australium Rocket Launcher', '/imagenes/australium_rocket_launcher.png', 'Imagen del Australium Rocket Launcher dorado.', 4);

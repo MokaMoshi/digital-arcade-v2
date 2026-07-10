@@ -1,8 +1,12 @@
 package com.digitalarcadev2.ms_catalogo.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,44 +19,187 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.digitalarcadev2.ms_catalogo.DTO.JuegoDTO;
+import com.digitalarcadev2.ms_catalogo.assembler.JuegoModelAssembler;
 import com.digitalarcadev2.ms_catalogo.model.Juego;
 import com.digitalarcadev2.ms_catalogo.service.JuegoService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
 @RestController
-@RequestMapping("/api/v1/juego")
+@RequestMapping("/api/v1/juegos")
+@Tag(
+    name = "Juego",
+    description = "Endpoints para administrar los juegos del catálogo."
+)
 public class JuegoController {
 
     @Autowired
     private JuegoService juegoService;
 
-    @GetMapping
-    public ResponseEntity<List<JuegoDTO>> todas() {
-        List<JuegoDTO> lista = juegoService.obtenerTodos();
-        return new ResponseEntity<>(lista, HttpStatus.OK);        
+    @Autowired
+    private JuegoModelAssembler assembler;
+
+    @Operation(
+        summary = "Listar juegos",
+        description = "Obtiene todos los juegos registrados en el catálogo."
+    )
+    @ApiResponse(
+        responseCode = "200",
+        description = "Consulta realizada correctamente",
+        content = @Content(
+            mediaType = "application/json",
+            examples = @ExampleObject(
+                value = """
+                [
+                    {
+                        "id_juego": 1,
+                        "nombre": "Ruinas del Vacío",
+                        "descripcion": "Un RPG de exploración.",
+                        "desarrollador": "Digital Arcade Studios",
+                        "fecha_lanzamiento": "2025-10-01"
+                    },
+                    {
+                        "id_juego": 2,
+                        "nombre": "Legado de Acero",
+                        "descripcion": "Shooter táctico multijugador.",
+                        "desarrollador": "Digital Arcade Studios",
+                        "fecha_lanzamiento": "2024-05-14"
+                    }
+                ]
+                """
+            )
+        )
+    )
+    @GetMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<CollectionModel<EntityModel<JuegoDTO>>> todas() {
+        List<EntityModel<JuegoDTO>> juegos = juegoService.obtenerTodos().stream()
+                .map(assembler::toModel)
+                .collect(Collectors.toList());
+
+        if (juegos.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(CollectionModel.of(
+                juegos,
+                linkTo(methodOn(JuegoController.class).todas()).withSelfRel()));
     }
 
-    @GetMapping("/{id_juego}")
+    @Operation(
+        summary = "Buscar juego por ID",
+        description = "Obtiene un juego específico según su identificador."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Juego encontrado correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_juego": 1,
+                        "nombre": "Ruinas del Vacío",
+                        "descripcion": "Un RPG de exploración.",
+                        "desarrollador": "Digital Arcade Studios",
+                        "fecha_lanzamiento": "2025-10-01"
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Juego no encontrado"
+         )
+    })
+    @GetMapping(value = "/{id_juego}", produces = MediaTypes.HAL_JSON_VALUE)
     public ResponseEntity<?> porId(@PathVariable Integer id_juego) {
         try {
             JuegoDTO dto = juegoService.buscarPorId(id_juego);
-            return new ResponseEntity<>(dto, HttpStatus.OK);
+            return ResponseEntity.ok(assembler.toModel(dto));
         } catch (RuntimeException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+            return ResponseEntity.notFound().build();
         }
     }
 
-    @PostMapping
+    @Operation(
+        summary = "Registrar juego",
+        description = "Crea un nuevo juego dentro del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "201",
+            description = "Juego registrado correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_juego": 6,
+                        "nombre": "Sombras del Norte",
+                        "descripcion": "Aventura narrativa en un mundo helado.",
+                        "desarrollador": "Digital Arcade Studios",
+                        "fecha_lanzamiento": "2026-03-20"
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Solicitud inválida o datos incorrectos"
+        )
+    })
+    @PostMapping(produces = MediaTypes.HAL_JSON_VALUE)
     public ResponseEntity<?> registrar(@Valid @RequestBody Juego juego) {
         try {
             JuegoDTO dto = juegoService.guardar(juego);
-            return new ResponseEntity<>(dto, HttpStatus.CREATED);
+            return ResponseEntity
+                    .created(linkTo(methodOn(JuegoController.class).porId(dto.getId_juego())).toUri())
+                    .body(assembler.toModel(dto));
         } catch (Exception e) {
-            return new ResponseEntity<>("Error al registrar el juego", HttpStatus.BAD_REQUEST);
+            return ResponseEntity.badRequest().build();
         }
     }
 
+    @Operation(
+        summary = "Actualizar juego",
+        description = "Actualiza los datos de un juego existente."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Juego actualizado correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_juego": 1,
+                        "nombre": "Ruinas del Vacío",
+                        "descripcion": "Edición Definitiva del RPG de exploración.",
+                        "desarrollador": "Digital Arcade Studios",
+                        "fecha_lanzamiento": "2025-10-01"
+                    }
+                    """
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Juego no encontrado"
+        )
+    })
     @PutMapping("/{id_juego}")
     public ResponseEntity<?> actualizar(@PathVariable Integer id_juego, @Valid @RequestBody JuegoDTO juegoDTO) {
         try {
@@ -63,6 +210,20 @@ public class JuegoController {
         }
     }
 
+    @Operation(
+        summary = "Eliminar juego",
+        description = "Elimina un juego según su identificador del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Juego eliminado correctamente"
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Juego no encontrado"
+        )
+    })
     @DeleteMapping("/{id_juego}")
     public ResponseEntity<?> eliminar(@PathVariable Integer id_juego) {
         try {

@@ -1,18 +1,32 @@
 package com.digitalarcadev2.ms_catalogo.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.digitalarcadev2.ms_catalogo.DTO.CategoriaDTO;
+import com.digitalarcadev2.ms_catalogo.assembler.CategoriaModelAssembler;
 import com.digitalarcadev2.ms_catalogo.model.Categoria;
 import com.digitalarcadev2.ms_catalogo.service.CategoriaService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Content;
 import jakarta.validation.Valid;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,38 +37,162 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 
 @RestController
-@RequestMapping("/api/v1/categoria")
+@RequestMapping("/api/v1/categorias")
+@Tag(
+    name = "Categoría",
+    description = "Endpoints para administrar las categorías de los ítems del catálogo."
+)
 public class CategoriaController {
 
     @Autowired
     private CategoriaService categoriaService;
 
-    @GetMapping
-    public ResponseEntity<List<CategoriaDTO>> todas() {
-        List<CategoriaDTO> lista = categoriaService.obtenerTodos();
-        return new ResponseEntity<>(lista, HttpStatus.OK);        
+    @Autowired
+    private CategoriaModelAssembler assembler;
+
+    @Operation(
+        summary = "Listar categorías",
+        description = "Obtiene todas las categorías registradas en el catálogo."
+    )
+    @ApiResponse(
+        responseCode = "200",
+        description = "Consulta realizada correctamente",
+        content = @Content(
+            mediaType = "application/json",
+            examples = @ExampleObject(
+                value = """
+                [
+                    {
+                        "id_categoria": 1,
+                        "nombre": "Skin",
+                        "descripcion": "Apariencia cosmética que modifica el aspecto visual de un arma o personaje."
+                    },
+                    {
+                        "id_categoria": 2,
+                        "nombre": "Arma",
+                        "descripcion": "Objeto utilizado por el jugador durante la partida."
+                    }
+                ]
+                """
+            )
+        )
+    )
+
+    @GetMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<CollectionModel<EntityModel<CategoriaDTO>>> todas() {
+        List<EntityModel<CategoriaDTO>> categorias = categoriaService.obtenerTodos().stream()
+                .map(assembler::toModel)
+                .collect(Collectors.toList());
+
+        if (categorias.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(CollectionModel.of(
+                categorias,
+                linkTo(methodOn(CategoriaController.class).todas()).withSelfRel()));
     }
 
-    @GetMapping("/{id_categoria}")
+    @Operation(
+        summary = "Buscar categoría por ID",
+        description = "Obtiene una categoría específica según su identificador."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Categoría encontrada correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_categoria": 1,
+                        "nombre": "Skin",
+                        "descripcion": "Apariencia cosmética que modifica el aspecto visual de un arma o personaje."
+                    }
+                    """
+                    )
+                )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Categoría no encontrada"
+         )
+    })
+    @GetMapping(value = "/{id_categoria}", produces = MediaTypes.HAL_JSON_VALUE)
     public ResponseEntity<?> porId(@PathVariable Integer id_categoria) {
         try {
             CategoriaDTO dto = categoriaService.buscarPorId(id_categoria);
-            return new ResponseEntity<>(dto, HttpStatus.OK);
+            return ResponseEntity.ok(assembler.toModel(dto));
         } catch (RuntimeException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+            return ResponseEntity.notFound().build();
         }
     }
 
-    @PostMapping
+    @Operation(
+        summary = "Registrar categoría",
+        description = "Crea una nueva categoría dentro del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "201",
+            description = "Categoría registrada correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_categoria": 6,
+                        "nombre": "Llavero",
+                        "descripcion": "Elemento decorativo para personalizar armas."
+                    }
+                    """
+                    )
+                )
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Solicitud inválida o datos incorrectos"
+        )
+    })
+    @PostMapping(produces = MediaTypes.HAL_JSON_VALUE)
     public ResponseEntity<?> registrar(@Valid @RequestBody Categoria categoria) {
         try {
             CategoriaDTO dto = categoriaService.guardar(categoria);
-            return new ResponseEntity<>(dto, HttpStatus.CREATED);
+            return ResponseEntity
+                    .created(linkTo(methodOn(CategoriaController.class).porId(dto.getId_categoria())).toUri())
+                    .body(assembler.toModel(dto));
         } catch (Exception e) {
-            return new ResponseEntity<>("Error al registrar la categoría", HttpStatus.BAD_REQUEST);
+            return ResponseEntity.badRequest().build();
         }
     }
 
+    @Operation(
+        summary = "Actualizar categoría",
+        description = "Actualiza los datos de una categoría existente."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Categoría actualizada correctamente",
+            content = @Content(
+                mediaType = "application/json",
+                examples = @ExampleObject(
+                    value = """
+                    {
+                        "id_categoria": 1,
+                        "nombre": "Skin",
+                        "descripcion": "Apariencia cosmética que modifica el aspecto visual de un personaje."
+                    }
+                    """
+                    )
+                )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Categoría no encontrada"
+        )
+    })
     @PutMapping("/{id_categoria}")
     public ResponseEntity<?> actualizar(@PathVariable Integer id_categoria, @Valid @RequestBody CategoriaDTO categoriaDTO) {
         try {
@@ -64,7 +202,21 @@ public class CategoriaController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
     }
-
+    
+    @Operation(
+        summary = "Eliminar categoría",
+        description = "Elimina una categoría según su identificador del catálogo."
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Categoría eliminada correctamente"
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Categoría no encontrada"
+        )
+    })
     @DeleteMapping("/{id_categoria}")
     public ResponseEntity<?> eliminar(@PathVariable Integer id_categoria) {
         try {

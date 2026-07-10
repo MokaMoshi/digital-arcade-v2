@@ -7,6 +7,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.digitalarcadev2.ms_transaccion.DTO.JuegoExternoDTO;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class JuegoExternoService {
 
@@ -25,9 +28,8 @@ public class JuegoExternoService {
                     .bodyToMono(JuegoExternoDTO.class)
                     .block();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error al consultar juego externo con id {}: {}", id_juego, e.getMessage());
             return null;
-            
         }
     }
 }
